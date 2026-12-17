@@ -1,0 +1,14 @@
+#!/bin/sh
+set -eu
+case "${1:-help}" in
+  serve) exec python /opt/lab/supervisor.py serve ;;
+  start) exec python /opt/lab/supervisor.py start ;;
+  status) exec python /opt/lab/supervisor.py status ;;
+  stop) exec python /opt/lab/supervisor.py stop ;;
+  export) exec python /opt/lab/supervisor.py export ;;
+  doctor) exec python /opt/lab/supervisor.py doctor ;;
+  *)
+    echo "Usage: lab {serve|start|status|stop|export|doctor}"
+    exit 2
+    ;;
+esac
