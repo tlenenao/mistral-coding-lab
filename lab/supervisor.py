@@ -124,6 +124,9 @@ def run_cycle(cycle: int, deadline: float, max_turns: int) -> int:
     with logfile.open("w") as out:
         proc = subprocess.Popen(cmd, cwd=WORK, stdout=out, stderr=subprocess.STDOUT)
         while proc.poll() is None and not STOP and time.monotonic() < deadline:
+            if (STATE / "STOP_REQUESTED").exists():
+                signal_stop(None, None)
+                break
             time.sleep(2)
         if proc.poll() is None:
             proc.terminate()
@@ -173,6 +176,7 @@ def start() -> int:
         time.sleep(2)
     status_data.update(state="stopped", finished_at=now())
     write_json(STATE / "status.json", status_data)
+    (STATE / "STOP_REQUESTED").unlink(missing_ok=True)
     return 0
 
 
@@ -189,7 +193,7 @@ def main() -> int:
         return 0
     if command == "stop":
         (STATE / "STOP_REQUESTED").touch()
-        print("Marqueur d'arrêt écrit. Arrêt immédiat via docker stop / Portainer recommandé.")
+        print("Arrêt demandé. Le superviseur terminera la session Vibe en cours.")
         return 0
     if command == "serve":
         print("Conteneur prêt. Utiliser 'lab start' après dépôt du cahier des charges.")
