@@ -92,8 +92,8 @@ def export() -> None:
 
 def run_cycle(cycle: int, deadline: float, max_turns: int) -> int:
     prompt_file = WORK / "MISSION.md"
-    if not prompt_file.exists() or not prompt_file.read_text().strip():
-        print("MISSION.md absent ou vide : aucune exécution.")
+    if not prompt_file.exists() or not prompt_file.read_text().strip() or "Remplacer ce modèle" in prompt_file.read_text():
+        print("MISSION.md absent, vide ou encore au format modèle : aucune exécution.")
         return 2
 
     task_file = STATE / "NEXT_TASK.md"
