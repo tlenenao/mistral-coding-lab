@@ -1,0 +1,43 @@
+services:
+  coding-lab:
+    build:
+      context: .
+      args:
+        VIBE_VERSION: ${VIBE_VERSION:?Set VIBE_VERSION to an audited, pinned mistral-vibe version}
+    image: mistral-coding-lab:${LAB_IMAGE_TAG:-initial}
+    container_name: mistral-coding-lab
+    init: true
+    restart: unless-stopped
+    environment:
+      VLLM_BASE_URL: ${VLLM_BASE_URL:?Set VLLM_BASE_URL}
+      VLLM_MODEL: ${VLLM_MODEL:?Set VLLM_MODEL to the exact /v1/models id}
+      VLLM_API_KEY: ${VLLM_API_KEY:-not-needed}
+      LAB_DURATION_HOURS: ${LAB_DURATION_HOURS:-5}
+      LAB_MAX_TURNS: ${LAB_MAX_TURNS:-12}
+      LAB_MAX_CYCLES: ${LAB_MAX_CYCLES:-60}
+      LAB_CYCLE_TIMEOUT_SECONDS: ${LAB_CYCLE_TIMEOUT_SECONDS:-1800}
+      LAB_IDLE_SLEEP_SECONDS: ${LAB_IDLE_SLEEP_SECONDS:-15}
+      LAB_MAX_PARALLEL_AGENTS: ${LAB_MAX_PARALLEL_AGENTS:-1}
+      VIBE_HOME: /data/vibe
+      PYTHONUNBUFFERED: "1"
+    volumes:
+      - lab_data:/data
+    working_dir: /data
+    user: "10001:10001"
+    read_only: true
+    tmpfs:
+      - /tmp:rw,noexec,nosuid,size=512m
+      - /run:rw,noexec,nosuid,size=16m
+    security_opt:
+      - no-new-privileges:true
+    cap_drop:
+      - ALL
+    pids_limit: 256
+    mem_limit: 12g
+    cpus: 6.0
+    stop_grace_period: 2m
+    command: ["serve"]
+
+volumes:
+  lab_data:
+    name: mistral_coding_lab_data
