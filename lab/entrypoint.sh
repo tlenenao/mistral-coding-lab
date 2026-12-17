@@ -8,4 +8,5 @@ if [ ! -f /data/state/initialized ]; then
   touch /data/state/initialized
 fi
 
+python /opt/lab/configure_vibe.py
 exec /opt/lab/bin/lab "$@"
